@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --port 3001",
+    "dev": "next dev --port 3001 --hostname localhost",
     "build": "next build",
     "start": "next start --port 3001",
     "lint": "eslint && npm run check:attribution",
@@ -13,19 +13,24 @@
     "@mearn/shared": "file:../shared",
     "@tabler/core": "^1.7.5",
     "@tabler/icons-react": "^3.53.0",
+    "bcryptjs": "^3.0.3",
+    "jose": "^6.2.18",
+    "mongoose": "^9.13.1",
     "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
-    "@types/node": "^20",
-    "@types/react": "^19",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "sass": "^1.108.2",
-    "typescript": "^5"
+    "typescript": "~6.0.3"
   },
   "browserslist": [
     "chrome >= 123",

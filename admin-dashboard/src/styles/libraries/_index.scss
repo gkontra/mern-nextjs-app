@@ -1,0 +1,8 @@
+@use '../abstracts' as *;
+@use '@tabler/core/scss/tabler' with (
+  $primary: $color-brand,
+  $dark: $color-dark,
+  $font-family-sans-serif: $font-copy,
+  $font-family-monospace: $font-code,
+  $navbar-toggler-focus-width: $focus-outline-width
+);

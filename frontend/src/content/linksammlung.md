@@ -103,9 +103,30 @@
 
 ## GSAP
 
-- https://gsap.com/cheatsheet/
-- https://gsap.com/docs/v3/Eases/
+- <https://gsap.com/cheatsheet/>
+- <https://gsap.com/docs/v3/Eases/>
 
 ## MongoDB
 
 - [MongoDB - CheatSheet](https://learn.mongodb.com/learn/course/mongodb-shell-cheatsheet/main/mongodb-shell-cheatsheet)
+
+## AI & KI 
+
+- <https://anthropic.skilljar.com/>
+- <https://academy.claude.com/collections/how-ai-works>
+- [AGENTS.md and SKILL Set structure](https://www.youtube.com/watch?v=jojMVmRZABw)
+- [AI.Engineer](https://www.youtube.com/@aiDotEngineer)
+- [Christoph Magnussen](https://www.youtube.com/@christophmagnussen)
+- https://www.youtube.com/@SmartHomeSolver
+- [LM Studio](https://lmstudio.ai/)
+
+## YouTubers
+
+- [WebDevSimplified](https://www.youtube.com/@WebDevSimplified)
+- [DavidOndrej](https://www.youtube.com/@DavidOndrej)
+- [TorbenPlatzerPodcast](https://www.youtube.com/@TorbenPlatzerPodcast)
+- [Fireship](https://www.youtube.com/@Fireship)
+- [Explained in 100s Fireship](https://www.youtube.com/watch?v=DC471a9qrU4&list=PL0vfts4VzfNiI1BsIK5u7LpPaIDKMJIDN)
+- [ThePrimeTimeagen](https://www.youtube.com/@ThePrimeTimeagen)
+- [Maximilian Schwartmüller](https://www.youtube.com/@maximilian-schwarzmueller)
+- [Matt Pocock](https://www.youtube.com/@mattpocockuk)
