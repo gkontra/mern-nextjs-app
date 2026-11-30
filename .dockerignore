@@ -1,0 +1,16 @@
+.git
+**/node_modules
+**/.next
+**/dist
+**/.env
+**/.env.*
+!**/.env-example
+**/*.log
+**/*.tsbuildinfo
+docs/
+MATERIAL/
+**/.claude
+**/AGENTS.md
+**/CLAUDE.md
+**/.DS_Store
+**/.vscode

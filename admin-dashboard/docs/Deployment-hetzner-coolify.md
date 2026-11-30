@@ -79,9 +79,8 @@ Darum bekommt jede App ein **Dockerfile**: ein Rezept, das genau beschreibt, wie
 Coolify baut mit **Base Directory `/`** (der Repo-Ordner ist der Build-Kontext) und einem eigenen
 **Dockerfile Location** je App.
 
-> **Im Referenzprojekt** hat Claude Code die Dateien geschrieben (Branch `feat/deploy-docker`). In eurem
-> Projekt: denselben Auftrag per Prompt geben (Übung 1) und das Ergebnis mit den Dateien hier
-> vergleichen.
+> **Im Kurs-Repo** liegen die Dateien schon. Wer ein anderes Projekt deployt: den Auftrag per Prompt an
+> Claude Code geben und das Ergebnis mit den Dateien hier vergleichen.
 
 ### `.dockerignore` (im Repo-Ordner)
 
@@ -124,6 +123,7 @@ COPY --from=deps /app/shared /app/shared
 COPY --from=deps /app/backend/node_modules ./node_modules
 COPY backend/package.json ./
 COPY backend/src ./src
+COPY backend/public ./public
 COPY backend/scripts ./scripts
 COPY backend/seed-data ./seed-data
 USER node
@@ -136,7 +136,8 @@ CMD ["node", "src/server.js"]
 | zwei `FROM` | **Multi-Stage-Build:** Die erste Stufe installiert, die zweite übernimmt nur das Ergebnis. Was die erste Stufe sonst noch erzeugt, landet nicht im Image |
 | `COPY shared/ /app/shared/` **vor** `npm ci` | `npm ci` legt `node_modules/@mearn/shared` als Link auf `../shared` an. Ohne den Ordner bricht es ab |
 | erst `package*.json`, dann `npm ci`, dann der Code | Docker merkt sich jede Stufe. Ändert sich nur Code, wird `npm ci` nicht wiederholt |
-| `--omit=dev` | keine Testwerkzeuge (vitest, supertest) im Server-Image |
+| `--omit=dev` | keine Testwerkzeuge (vitest, supertest) im Server-Image. Darum steht `dotenv` in `dependencies`: `src/config/index.js` lädt es auch im Container. Stünde es in `devDependencies`, bräche der Start mit `Cannot find package 'dotenv'` ab |
+| `COPY backend/public` | `app.js` liefert mit `express.static('./public')` die Startseite des Backends aus. Der Pfad gilt relativ zu `WORKDIR` (`/app/backend`) |
 | `USER node` | der Prozess läuft nicht als `root` — ein Fehler im Code kann weniger anrichten |
 | `CMD ["node", …]` statt `npm start` | Stop-Signale kommen direkt bei Node an (Etappe 9, `--init`) |
 
@@ -369,7 +370,7 @@ kann jede:r, die die Adresse findet, es selbst anlegen.
 Danach im Assistenten:
 
 - **Server:** „This Machine“ (Localhost) — Coolify deployt auf denselben Server.
-- **Projekt:** `mearn-app` anlegen, Umgebung `production`.
+- **Projekt:** `mern-nextjs-app` anlegen, Umgebung `production`.
 
 > **Die Zugangsdaten sichern:** Das Skript legt in `/data/coolify/source/.env` Schlüssel an, ohne die
 > eine Neuinstallation die Daten nicht mehr lesen kann. Diese Datei gehört in euren Passwort-Manager,
@@ -389,64 +390,45 @@ Danach im Assistenten:
 
 ---
 
-## Etappe 7 — Eigenes GitHub-Repo und GitHub App
+## Etappe 7 — GitHub-Repo und GitHub App
 
-### Das Projekt als eigenes Repo
+### Das Repo auf GitHub
 
-Coolify baut aus einem Git-Repo. Bei euch liegt `mearn-app` aber **in einem größeren Repo**
-(`js-mit-ki`, mit allen Kurstagen). Auf den Server soll nur `mearn-app` — mit seiner Geschichte, denn
-die Commits sind Lehrmaterial.
+Coolify baut aus einem Git-Repo. Euer Projekt `mern-nextjs-app` ist schon eines — mit `frontend/`,
+`backend/`, `shared/` und `admin-dashboard/` auf oberster Ebene, so wie Coolify es braucht
+(**Base Directory `/`**).
 
-`git subtree split` schneidet genau das heraus: einen Branch, der nur die Dateien unter einem Ordner
-enthält, mit allen Commits, die ihn betroffen haben, und diesem Ordner als neuer Wurzel.
-
-1. Auf GitHub ein **leeres, privates** Repo `mearn-app` anlegen (ohne README, ohne `.gitignore`).
-2. Im **obersten** Repo-Ordner (dort, wo `.git` liegt):
+1. Prüfen, dass alles committet ist und nichts Geheimes im Repo liegt:
 
    ```bash
-   cd ~/Documents/KI/courses/js-mit-ki
-   git status --short        # muss leer sein
-   git subtree split --prefix=07_ai-integration-1/unterricht/tag52/mearn-app -b mearn-app-export
-   git log --oneline -3 mearn-app-export
-   git ls-tree --name-only mearn-app-export
+   cd mern-nextjs-app
+   git status --short
+   git ls-files | grep -E '(^|/)\.env|AGENTS\.md|CLAUDE\.md|MATERIAL/|telma'
    ```
 
-   **Erwartet:** oben im Log die letzten Commits des Projekts. `ls-tree` zeigt `admin-dashboard`,
-   `backend`, `frontend`, `shared`, `.dockerignore`, `.gitignore` … — **nicht**
-   `07_ai-integration-1`.
+   **Erwartet:** `git status` gibt nichts aus. Die zweite Zeile zeigt nur Dateien mit `.env-example`.
+   `.env`, die Agent-Dateien, `MATERIAL/` und die Telma-Schrift hält die `.gitignore` draußen.
 
-3. Prüfen, dass nichts Geheimes dabei ist:
+2. Gibt es schon ein Repo auf GitHub (`git remote -v` zeigt `origin`): einfach `git push`.
+   Sonst auf GitHub ein **leeres** Repo `mern-nextjs-app` anlegen (ohne README, ohne `.gitignore`), dann:
 
    ```bash
-   git ls-tree -r --name-only mearn-app-export | grep -E '(^|/)\.env|AGENTS\.md|CLAUDE\.md|TRAINER-NOTES|telma'
+   git remote add origin git@github.com:<euer-konto>/mern-nextjs-app.git
+   git push -u origin main
    ```
 
-   **Erwartet:** nur Zeilen mit `.env-example`. Alles andere hält die `.gitignore` seit Anfang
-   draußen.
-
-4. Hochladen:
-
-   ```bash
-   git push git@github.com:<euer-konto>/mearn-app.git mearn-app-export:main
-   git branch -D mearn-app-export
-   ```
-
-**Ist euer Projekt schon ein eigenes Repo** (`mearn-app` mit eigenem `.git`), entfällt der Split:
-`git remote add origin git@github.com:<euer-konto>/mearn-app.git` und `git push -u origin main`.
-
-> **Später aktualisieren:** dieselben drei Befehle — `subtree split`, `push`, Branch löschen. Der Split
-> erzeugt für dieselben Commits immer dieselben Hashes, darum ist der Push ein ganz normaler
-> Fast-Forward.
+Privat oder öffentlich: Beides geht. Für ein **privates** Repo braucht Coolify die GitHub App (nächster
+Abschnitt), für ein öffentliches ist sie trotzdem der bequemste Weg — sie meldet jeden Push an Coolify.
 
 ### GitHub App in Coolify
 
-Damit Coolify ein **privates** Repo lesen darf und bei jedem Push Bescheid bekommt:
+Damit Coolify das Repo lesen darf und bei jedem Push Bescheid bekommt:
 
 1. In Coolify **Sources → New source → GitHub App**, Name `github`, **Continue**.
 2. Unter **Automated installation** die Instanz-Adresse als Webhook-Endpunkt nehmen
    (`https://coolify.js-lernen.de`), dann **Register with GitHub**.
 3. Auf GitHub einen eindeutigen App-Namen vergeben, z. B. `coolify-js-lernen`, **Create GitHub App**.
-4. **Install repositories:** **Only select repositories** → `mearn-app` → **Install**.
+4. **Install repositories:** **Only select repositories** → `mern-nextjs-app` → **Install**.
 
 Coolify kann jetzt nur dieses eine Repo lesen. Ein Push löst über einen Webhook ein Deployment aus —
 das richtet die App selbst ein.
@@ -457,7 +439,7 @@ das richtet die App selbst ein.
 
 ### Datenbank anlegen
 
-1. Projekt `mearn-app` → `production` → **+ New** → **Databases → MongoDB**.
+1. Projekt `mern-nextjs-app` → `production` → **+ New** → **Databases → MongoDB**.
 2. Server „This Machine“, Netzwerk wie vorgeschlagen.
 3. In **General**: Image `mongo:9` lassen, **Public access** aus lassen. **Start**.
 4. Wenn der Status **Running (healthy)** zeigt: **Mongo URL (internal)** kopieren. Sie hat diese
@@ -475,7 +457,7 @@ mongodb://root:<passwort>@<container-name>:27017/mearn-app?authSource=admin&dire
 
 | Teil | Warum |
 | --- | --- |
-| `/mearn-app` | ohne Namen landet alles in der Datenbank `test` |
+| `/mearn-app` | der Datenbankname wie lokal in `backend/.env-example`. Ohne Namen landet alles in der Datenbank `test` |
 | `authSource=admin` | `root` ist in der Datenbank `admin` angelegt. Mit `/mearn-app` in der Adresse sucht MongoDB den Benutzer sonst in `mearn-app` — und die Anmeldung scheitert |
 | `<container-name>` | der Name im internen Docker-Netz. Von außen gibt es diesen Namen nicht |
 
@@ -503,7 +485,7 @@ Prüfen in **Terminal** der Datenbank (in Coolify):
 mongosh -u root -p --authenticationDatabase admin --quiet --eval 'const d = db.getSiblingDB("mearn-app"); print(d.categories.countDocuments(), d.questions.countDocuments(), d.users.countDocuments())'
 ```
 
-**Erwartet:** dieselben Zahlen wie lokal (im Referenzprojekt `9 50` und die Zahl eurer Konten).
+**Erwartet:** dieselben Zahlen wie lokal (z. B. `9 50` und die Zahl eurer Konten).
 
 > **Die Sicherung danach löschen.** `mearn-app.archive.gz` enthält alle Konten mit ihren
 > Passwort-Hashes. Nicht ins Repo, nicht in den Downloads liegen lassen.
@@ -514,13 +496,12 @@ Mit den Daten sind auch `trainer@example.com` und `teilnehmer@example.com` auf d
 Passwörtern, die **im Repo stehen** (`backend/scripts/seed.js`). Online kann sich damit jede:r als
 Trainer:in anmelden. Die Konten bleiben, die Passwörter werden ersetzt.
 
-**1. Hash auf eurem Rechner erzeugen** (im Ordner `admin-dashboard/`, dort gibt es `bcryptjs` und
-`@mearn/shared`):
+**1. Hash auf eurem Rechner erzeugen** (im Ordner `backend/`, dort gibt es `bcryptjs`):
 
 ```bash
-cd admin-dashboard
+cd backend
 read -rs NEW_PW && export NEW_PW
-node --input-type=module -e "import bcrypt from 'bcryptjs'; import { BCRYPT_COST } from '@mearn/shared/auth'; console.log(await bcrypt.hash(process.env.NEW_PW, BCRYPT_COST));"
+node --input-type=module -e "import bcrypt from 'bcryptjs'; console.log(await bcrypt.hash(process.env.NEW_PW, 12));"
 unset NEW_PW
 ```
 
@@ -537,15 +518,15 @@ mongosh -u root -p --authenticationDatabase admin --quiet --eval 'printjson(db.g
 `teilnehmer@example.com`. Beide Passwörter in den Passwort-Manager.
 
 > **Warum über den Hash?** Die Datenbank speichert nie das Passwort selbst, nur `passwordHash`
-> (Backend-Anleitung 3). `BCRYPT_COST` kommt aus `@mearn/shared` — derselbe Wert, mit dem Backend und
-> Admin beim Login vergleichen.
+> (Backend-Anleitung 3). Die `12` ist derselbe Aufwand wie `bcryptCost` in
+> `backend/src/config/index.js` und `BCRYPT_COST` in `@mearn/shared/auth`, mit dem der Admin rechnet.
 
 ---
 
 ## Etappe 9 — Backend
 
-Projekt `mearn-app` → `production` → **+ New** → **Private Repository (with GitHub App)** → Quelle
-`github` → Repo `mearn-app` → **Load Repository**.
+Projekt `mern-nextjs-app` → `production` → **+ New** → **Private Repository (with GitHub App)** → Quelle
+`github` → Repo `mern-nextjs-app` → **Load Repository**.
 
 | Feld | Wert |
 | --- | --- |
@@ -577,11 +558,15 @@ Available in the container**, und mit **Lock** gesperrt, wo es ein Secret ist:
 **Deploy.** Im **Deployment Log** laufen die Docker-Stufen durch, im **Log** der App erscheint:
 
 ```text
-Server läuft auf http://localhost:3000
+Server läuft auf http://127.0.0.1:3000
 ```
 
-(„localhost“ in der Meldung ist der Text aus `server.js` — der Prozess lauscht trotzdem auf allen
-Schnittstellen.)
+(„127.0.0.1“ in der Meldung ist nur der Text aus `server.js` — der Prozess lauscht trotzdem auf allen
+Schnittstellen, sonst käme der Proxy nicht heran.)
+
+> **Kein Passwort im Log:** Kann das Backend die Datenbank nicht erreichen, meldet es
+> `MongoDB ist nicht erreichbar: …` — **ohne** die Adresse. Früher stand dort `MONGODB_URI` mit
+> Passwort, und das Log in Coolify kann jede:r mit Zugang zum Projekt lesen.
 
 **Prüfen:**
 
@@ -685,11 +670,11 @@ Keine Secrets: Alles, was mit `VITE_` beginnt, steht später **lesbar** im JavaS
 Der Ablauf ab jetzt:
 
 ```text
-lokal ändern ─▶ committen ─▶ (subtree split) ─▶ push nach GitHub ─▶ Coolify baut die betroffene App neu
+lokal ändern ─▶ committen ─▶ git push ─▶ Coolify baut die betroffenen Apps neu
 ```
 
 1. Lokal eine kleine sichtbare Änderung im Frontend, committen.
-2. Hochladen wie in Etappe 7 („Später aktualisieren“).
+2. `git push`.
 3. In Coolify: Bei **allen drei** Apps startet ein Deployment — sie hängen am selben Repo und Branch.
 4. Nach dem Deployment ist die Änderung auf `app.js-lernen.de` zu sehen.
 

@@ -9,7 +9,7 @@ try {
   // (async () => await connectDb(config.mongodbUri))();
   await connectDb(config.mongodbUri);
 } catch (error) {
-  console.error(`MongoDB ist nicht erreichbar (${config.mongodbUri}): ${error.message}`);
+  console.error(`MongoDB ist nicht erreichbar: ${error.message}`);
   process.exit(1);
 }
 
