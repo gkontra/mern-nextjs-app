@@ -4,6 +4,8 @@ import { AUTH_MESSAGES } from './messages.js';
 
 const isInRange = (value, { min, max }) => value >= min && value <= max;
 
+export const normalizeEmail = (email) => email.trim().toLowerCase();
+
 const validateName = (name) => (isInRange(name.trim().length, NAME_LENGTH) ? null : AUTH_MESSAGES.nameLength());
 
 export const validateEmail = (email) => {
